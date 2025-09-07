@@ -140,13 +140,16 @@ assign o_jtag_tdo = o_jtag_tdo_ch[23];
 //
 // AVMM output generation
 /////////////////////////////////////////////////////////////////////////////////
-assign o_cfg_avmm_waitreq =  &o_cfg_avmm_waitreq_ch;
-assign o_cfg_avmm_rdatavld = |o_cfg_avmm_rdatavld_ch;
+assign o_cfg_avmm_waitreq =  o_cfg_avmm_waitreq_ch[0] & o_cfg_avmm_waitreq_ch[1];
+assign o_cfg_avmm_rdatavld = o_cfg_avmm_rdatavld_ch[0] | o_cfg_avmm_rdatavld_ch[1];
+/*
 assign o_cfg_avmm_rdata    = o_rdata_ch[23]|o_rdata_ch[22]|o_rdata_ch[21]|o_rdata_ch[20]|o_rdata_ch[19]|o_rdata_ch[18]|
                              o_rdata_ch[17]|o_rdata_ch[16]|o_rdata_ch[15]|o_rdata_ch[14]|o_rdata_ch[13]|o_rdata_ch[12]|
                              o_rdata_ch[11]|o_rdata_ch[10]|o_rdata_ch[9 ]|o_rdata_ch[8] |o_rdata_ch[7] |o_rdata_ch[6] |
                              o_rdata_ch[5 ]|o_rdata_ch[4 ]|o_rdata_ch[3 ]|o_rdata_ch[2] |o_rdata_ch[1] |o_rdata_ch[0];
-                          
+*/
+assign o_cfg_avmm_rdata    = o_rdata_ch[1] |o_rdata_ch[0];
+                              
 
 aib_channel #(.DATAWIDTH(DATAWIDTH), .MAX_SCAN_LEN(MAX_SCAN_LEN)) aib_channel0
  ( 
