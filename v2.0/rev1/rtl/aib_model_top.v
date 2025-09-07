@@ -311,7 +311,7 @@ aib_channel #(.DATAWIDTH(DATAWIDTH), .MAX_SCAN_LEN(MAX_SCAN_LEN)) aib_channel1
      .o_cfg_avmm_waitreq(o_cfg_avmm_waitreq_ch[1])
      );
 
-
+/*
 aib_channel #(.DATAWIDTH(DATAWIDTH), .MAX_SCAN_LEN(MAX_SCAN_LEN)) aib_channel2
  (
      .iopad_aib(iopad_ch2_aib),
@@ -2095,6 +2095,84 @@ aib_channel #(.DATAWIDTH(DATAWIDTH), .MAX_SCAN_LEN(MAX_SCAN_LEN)) aib_channel23
      .o_cfg_avmm_rdata(o_rdata_ch[23]),
      .o_cfg_avmm_waitreq(o_cfg_avmm_waitreq_ch[23])
       );
+*/
+      
+
+// Inout port driven to high-impedance
+
+// assign iopad_ch0_aib  = {102{1'bz}};
+// assign iopad_ch1_aib  = {102{1'bz}};
+assign iopad_ch2_aib  = {102{1'bz}};
+assign iopad_ch3_aib  = {102{1'bz}};
+assign iopad_ch4_aib  = {102{1'bz}};
+assign iopad_ch5_aib  = {102{1'bz}};
+assign iopad_ch6_aib  = {102{1'bz}};
+assign iopad_ch7_aib  = {102{1'bz}};
+assign iopad_ch8_aib  = {102{1'bz}};
+assign iopad_ch9_aib  = {102{1'bz}};
+assign iopad_ch10_aib = {102{1'bz}};
+assign iopad_ch11_aib = {102{1'bz}};
+assign iopad_ch12_aib = {102{1'bz}};
+assign iopad_ch13_aib = {102{1'bz}};
+assign iopad_ch14_aib = {102{1'bz}};
+assign iopad_ch15_aib = {102{1'bz}};
+assign iopad_ch16_aib = {102{1'bz}};
+assign iopad_ch17_aib = {102{1'bz}};
+assign iopad_ch18_aib = {102{1'bz}};
+assign iopad_ch19_aib = {102{1'bz}};
+assign iopad_ch20_aib = {102{1'bz}};
+assign iopad_ch21_aib = {102{1'bz}};
+assign iopad_ch22_aib = {102{1'bz}};
+assign iopad_ch23_aib = {102{1'bz}};
+
+
+// This generate block should be placed in a scope where the
+// 'ns_mac_rdy' signal is available.
+
+generate
+  genvar j;
+  for (j = 2; j < 24; j = j + 1) begin : disable_channels
+
+      // Use a ternary operator for conditional assignment.
+      // The condition is now ns_mac_rdy[j]. When this signal is '1' for a
+      // given channel 'j', the signals for that channel are tied off.
+      // When ns_mac_rdy[j] is '0', the signals are set to high-impedance ('z'),
+      // allowing another driver to control them.
+
+      // AIB data outputs tied to 0
+      assign data_out_f[320*(j+1)-1:320*j] = ns_mac_rdy[j] ? 320'h0 : {320{1'bz}};
+      assign data_out[80*(j+1)-1:80*j]     = ns_mac_rdy[j] ? 80'h0  : {80{1'bz}};
+
+      // Clock outputs tied to 0
+      assign m_fs_rcv_clk[j] = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+      assign m_fs_fwd_clk[j] = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+      assign tclk_phy[j]     = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+
+      // MAC interface and status signals tied off
+      // Note: fs_mac_rdy is driven to '1' (ready) when disabled so that these
+      // unused channels do not prevent the system from becoming ready.
+      assign fs_mac_rdy[j]        = ns_mac_rdy[j] ? 1'b1 : 1'bz;
+      assign ms_tx_transfer_en[j] = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+      assign ms_rx_transfer_en[j] = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+      assign sl_tx_transfer_en[j] = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+      assign sl_rx_transfer_en[j] = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+      assign m_rx_align_done[j]   = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+
+      // Shift register outputs to MAC tied to 0
+      assign sr_ms_tomac[81*(j+1)-1:81*j] = ns_mac_rdy[j] ? 81'h0 : {81{1'bz}};
+      assign sr_sl_tomac[73*(j+1)-1:73*j] = ns_mac_rdy[j] ? 73'h0 : {73{1'bz}};
+
+      // JTAG and Scan outputs tied to 0
+      assign o_jtag_tdo_ch[j]                 = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+      assign i_scan_dout[j][MAX_SCAN_LEN-1:0] = ns_mac_rdy[j] ? {MAX_SCAN_LEN{1'b0}} : {MAX_SCAN_LEN{1'bz}};
+
+      // AVMM configuration interface outputs tied to 0
+      assign o_cfg_avmm_rdatavld_ch[j] = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+      assign o_rdata_ch[j]             = ns_mac_rdy[j] ? 32'h0 : {32{1'bz}};
+      assign o_cfg_avmm_waitreq_ch[j]  = ns_mac_rdy[j] ? 1'b0 : 1'bz;
+  end
+endgenerate
+
 
 
 
